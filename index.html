@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2E3A55">
+<title>Relato de Desvios | Hebert Engenharia</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+  html,body{margin:0;height:100%;background:#EEF2F6;overflow:hidden;overscroll-behavior:none}
+  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#EEF2F6}
+  #aviso{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+         font-family:system-ui,sans-serif;color:#1C2333;text-align:center;padding:24px;background:#EEF2F6}
+  #aviso img{width:220px;max-width:60vw}
+  #aviso p{font-size:20px;font-weight:600;max-width:520px;margin:0}
+  #aviso small{color:#5D6880;font-size:15px}
+</style>
+</head>
+<body>
+<!--
+  ÚNICA COISA PARA PREENCHER: cole abaixo, entre as aspas, o link do FORMULÁRIO
+  copiado em Implantar > Gerenciar implantações (começa com https://script.google.com/macros/s/).
+-->
+<script>
+  const FORMULARIO = 'COLE_AQUI_O_LINK_DO_FORMULARIO';
+</script>
+
+<iframe id="app" title="Relato de desvios" allow="clipboard-write"></iframe>
+<div id="aviso"><img src="icone-512.png" alt="Hebert Engenharia"><p id="aviso-txt"></p><small id="aviso-sub"></small></div>
+
+<script>
+  const app = document.getElementById('app'), aviso = document.getElementById('aviso');
+  function mostrar(t, s){ document.getElementById('aviso-txt').textContent = t; document.getElementById('aviso-sub').textContent = s || ''; aviso.style.display = 'flex'; }
+
+  function carregar(){
+    if(!/^https:\/\/script\.google\.com\/macros\/s\//.test(FORMULARIO)){
+      mostrar('App ainda não configurado.', 'Cole o link do formulário no arquivo index.html, na linha FORMULARIO.'); return;
+    }
+    if(!navigator.onLine){
+      mostrar('Sem internet no momento.', 'O formulário abre sozinho assim que a conexão voltar.'); return;
+    }
+    aviso.style.display = 'none';
+    if(!app.src) app.src = FORMULARIO;
+  }
+  window.addEventListener('online', carregar);
+  carregar();
+
+  // Mantém a tela do totem acesa enquanto o app estiver aberto (Chrome no Android).
+  let trava = null;
+  async function manterAcesa(){
+    try{ if('wakeLock' in navigator && document.visibilityState === 'visible') trava = await navigator.wakeLock.request('screen'); }catch(e){}
+  }
+  document.addEventListener('visibilitychange', manterAcesa);
+  manterAcesa();
+
+  // Guarda esta página para ela abrir mesmo se o tablet ligar sem internet.
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
